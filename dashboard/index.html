@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nala Trader 🦁 Roar! — AI Agent Trading di HSKSwap</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="mascot" aria-hidden="true">
+      <!-- Maskot singa Nala, SVG buatan sendiri -->
+      <svg viewBox="0 0 100 100" width="64" height="64" role="img" aria-label="Maskot singa Nala">
+        <circle cx="50" cy="50" r="46" fill="#ffb703"/>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#fb8500" stroke-width="3"/>
+        <g fill="#fb8500">
+          <circle cx="50" cy="14" r="9"/><circle cx="50" cy="86" r="9"/>
+          <circle cx="14" cy="50" r="9"/><circle cx="86" cy="50" r="9"/>
+          <circle cx="24" cy="24" r="9"/><circle cx="76" cy="24" r="9"/>
+          <circle cx="24" cy="76" r="9"/><circle cx="76" cy="76" r="9"/>
+        </g>
+        <circle cx="50" cy="52" r="30" fill="#ffe8a3"/>
+        <circle cx="38" cy="46" r="5" fill="#3a2e2a"/>
+        <circle cx="62" cy="46" r="5" fill="#3a2e2a"/>
+        <circle cx="39.5" cy="44.5" r="1.8" fill="#fff"/>
+        <circle cx="63.5" cy="44.5" r="1.8" fill="#fff"/>
+        <ellipse cx="50" cy="60" rx="7" ry="5.5" fill="#e07a5f"/>
+        <path d="M50 66 Q50 74 42 74 M50 66 Q50 74 58 74" stroke="#3a2e2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="30" cy="58" r="4" fill="#ffb4a2" opacity="0.8"/>
+        <circle cx="70" cy="58" r="4" fill="#ffb4a2" opacity="0.8"/>
+      </svg>
+    </span>
+    <div>
+      <h1>Nala Trader <span class="roar">🦁 Roar!</span></h1>
+      <p class="tagline">AI Agent Trading otonom di HSKSwap — HSK Chain Horizon Hackathon Seoul</p>
+    </div>
+  </div>
+  <div class="top-status">
+    <span id="liveDot" class="live-dot" title="Koneksi live ke agent"></span>
+    <span id="liveLabel" class="live-label">LIVE</span>
+    <span id="demoBadge" class="demo-badge hidden">DEMO DATA</span>
+    <span id="lastUpdated" class="last-updated">—</span>
+  </div>
+</header>
+
+<div id="apiBanner" class="banner hidden" role="alert"></div>
+
+<main class="grid">
+  <!-- ===== Ringkasan ===== -->
+  <section class="card summary" aria-label="Ringkasan">
+    <h2>📊 Ringkasan</h2>
+    <div class="summary-grid">
+      <div class="stat"><span class="label">Equity</span><span class="value" id="statEquity">—</span></div>
+      <div class="stat"><span class="label">PnL Hari Ini</span><span class="value" id="statPnlToday">—</span></div>
+      <div class="stat"><span class="label">PnL Total</span><span class="value" id="statPnlTotal">—</span></div>
+      <div class="stat"><span class="label">Posisi Terbuka</span><span class="value" id="statOpenPos">—</span></div>
+      <div class="stat"><span class="label">Win Rate</span><span class="value" id="statWinRate">—</span></div>
+      <div class="stat"><span class="label">Trade Hari Ini</span><span class="value" id="statTradesToday">—</span></div>
+    </div>
+    <div class="status-row">
+      <span class="pill" id="pillStatus">Status: —</span>
+      <span class="pill" id="pillMode">Mode: —</span>
+      <span class="pill" id="pillNetwork">Jaringan: HSK Testnet (133)</span>
+    </div>
+  </section>
+
+  <!-- ===== Equity curve ===== -->
+  <section class="card chart-card" aria-label="Grafik equity">
+    <h2>📈 Equity Curve</h2>
+    <canvas id="equityChart" width="640" height="220"></canvas>
+    <p class="hint">Equity awal <strong id="startEquity">—</strong> · update tiap 5 detik</p>
+  </section>
+
+  <!-- ===== Posisi terbuka ===== -->
+  <section class="card positions" aria-label="Posisi terbuka">
+    <h2>🎯 Posisi Terbuka</h2>
+    <div class="table-wrap">
+      <table id="positionsTable">
+        <thead><tr><th>Aset</th><th>Side</th><th>Entry</th><th>Harga Sekarang</th><th>Ukuran</th><th>PnL</th><th>Stop-Loss</th></tr></thead>
+        <tbody><tr><td colspan="7" class="empty">Memuat posisi…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== Sinyal live ===== -->
+  <section class="card signals" aria-label="Sinyal live">
+    <h2>⚡ Sinyal Live</h2>
+    <ul id="signalList" class="signal-list"><li class="empty">Memuat sinyal…</li></ul>
+  </section>
+
+  <!-- ===== Riwayat trade ===== -->
+  <section class="card trades" aria-label="Riwayat trade">
+    <h2>🧾 Riwayat Trade</h2>
+    <div class="table-wrap">
+      <table id="tradesTable">
+        <thead><tr><th>Waktu</th><th>Pair</th><th>Side</th><th>Ukuran</th><th>Harga</th><th>Hasil</th></tr></thead>
+        <tbody><tr><td colspan="6" class="empty">Memuat riwayat…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== Risk ===== -->
+  <section class="card risk" aria-label="Risk management">
+    <h2>🛡️ Risk Management</h2>
+    <ul id="riskList" class="risk-list"><li class="empty">Memuat batas risk…</li></ul>
+    <button id="killSwitchBtn" class="btn danger" type="button">⛔ Aktifkan Kill-Switch</button>
+    <p class="hint">Kill-switch menghentikan semua trading baru sampai dimatikan lagi.</p>
+  </section>
+
+  <!-- ===== Chat dengan Nala ===== -->
+  <section class="card chat" aria-label="Chat dengan Nala">
+    <h2>💬 Ngobrol dengan Nala</h2>
+    <div id="chatLog" class="chat-log" aria-live="polite"></div>
+    <div class="chips" id="quickChips">
+      <button type="button" data-msg="Lihat posisi saya gimana?">📍 Lihat posisi</button>
+      <button type="button" data-msg="PnL hari ini berapa?">💰 PnL hari ini</button>
+      <button type="button" data-msg="Sinyal WETH apa?">⚡ Sinyal WETH</button>
+      <button type="button" data-msg="Jadiin konservatif">🛡️ Jadiin konservatif</button>
+      <button type="button" data-msg="Pause trading">⏸️ Pause trading</button>
+    </div>
+    <form id="chatForm" class="chat-form">
+      <input id="chatInput" type="text" placeholder="Tanya Nala… mis. “ubah position size jadi 5%”" autocomplete="off" aria-label="Pesan untuk Nala">
+      <button class="btn primary" type="submit">Kirim 🦁</button>
+    </form>
+  </section>
+
+  <!-- ===== Settings ===== -->
+  <section class="card settings" aria-label="Pengaturan agent">
+    <h2>⚙️ Pengaturan Agent</h2>
+    <form id="settingsForm">
+      <label>Position size (% equity per trade)
+        <input id="setPositionSize" type="number" min="0.5" max="25" step="0.5" required>
+      </label>
+      <label>Frekuensi trade (menit)
+        <input id="setFrequency" type="number" min="1" max="240" step="1" required>
+      </label>
+      <label>Risk appetite
+        <select id="setRiskAppetite">
+          <option value="conservative">Konservatif</option>
+          <option value="balanced">Seimbang</option>
+          <option value="aggressive">Agresif</option>
+        </select>
+      </label>
+      <fieldset class="targets">
+        <legend>Target aset</legend>
+        <label class="check"><input type="checkbox" value="WHSK" class="target-asset"> WHSK</label>
+        <label class="check"><input type="checkbox" value="WETH" class="target-asset"> WETH</label>
+        <label class="check"><input type="checkbox" value="WBTC" class="target-asset"> WBTC</label>
+        <label class="check"><input type="checkbox" value="USDT" class="target-asset"> USDT</label>
+      </fieldset>
+      <label>Stop-loss (%)
+        <input id="setStopLoss" type="number" min="0.5" max="20" step="0.5" required>
+      </label>
+      <label>Daily loss limit (%)
+        <input id="setDailyLoss" type="number" min="0.5" max="10" step="0.5" required>
+      </label>
+      <button class="btn primary" type="submit">💾 Simpan Pengaturan</button>
+      <p id="settingsMsg" class="hint" aria-live="polite"></p>
+    </form>
+    <p class="hint">Nilai aktif saat ini: <span id="activeSettings">—</span></p>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>Nala Trader 🦁 — Track 1 AI Agent Trading · HSK Chain Horizon Hackathon Seoul · Deadline submit 3 Des 2026, 11:00 WIB · DEX: HSKSwap (Uniswap V3 fork) · Chain: HSK Testnet 133</p>
+  <p class="hint">Semua aset visual dibuat sendiri (CSS/SVG/emoji). Tanpa foto member atau aset berhak cipta.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
