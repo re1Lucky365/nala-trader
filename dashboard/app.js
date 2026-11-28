@@ -191,6 +191,15 @@ function renderTrades() {
     return;
   }
   tbody.innerHTML = tr.slice(0, 12).map(function (t) {
+    if (t.mode === 'live' || t.txHash) {
+      var pair = esc((t.asset || t.tokenIn || '') + ' → ' + (t.tokenOut || ''));
+      var size = Number(t.amountIn).toFixed(4) + ' ' + esc(t.tokenIn || '');
+      var tx = t.txHash ? ' <a href="https://testnet-explorer.hskchain.net/tx/' + esc(t.txHash) + '" target="_blank" rel="noopener">tx ↗</a>' : '';
+      return '<tr><td>' + fmtTime(t.time) + '</td><td>' + pair + '</td>' +
+        '<td><span class="badge ' + String(t.side || '').toLowerCase() + '">' + esc(t.side) + '</span></td>' +
+        '<td class="num">' + size + '</td><td class="num">' + money(t.fillPrice) + '</td>' +
+        '<td class="num pos">✅ LIVE' + tx + '</td></tr>';
+    }
     var win = t.result === 'WIN';
     return '<tr><td>' + fmtTime(t.time) + '</td><td>' + esc(t.pair) + '</td>' +
       '<td><span class="badge ' + t.side.toLowerCase() + '">' + esc(t.side) + '</span></td>' +
