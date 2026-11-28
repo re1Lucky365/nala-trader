@@ -165,16 +165,30 @@ Perintah: "ubah position size jadi 5%", "risk appetite konservatif",
   pool ditandai SUSPECT (pool USDC stale) — tidak ada false trade.
 - Jalur trade teruji terpisah: paper fill $50 → 0,639 WHSK @ $78,24 (quoter live);
   take-profit +7% ✅, stop-loss −4% ✅, trade $5.000 ditolak (oversize) ✅.
+- **LIVE TESTNET 28 Nov 2026 ~12:05 WIB — BERHASIL ✅**
+  - Faucet: 0,1 HSK (tx 0x84135168…).
+  - Executor live: SELL 0,012835797 WHSK → 1,002001017 USDT @ $78,06,
+    tx 0xff31403e2a99e2bbbd290315f2c3219026220aa7d3f26d9d92da143dee72b8e0
+    (block 36327764, status 1). Script: `agent/live-swap-test.js`.
+  - NalaVault v2 **0xe3039cE9692f060c4C9b603c027d3896e43D3415**
+    (tx deploy 0x2cb9cc9deae4cdb7d6da865b014c99f4b1c78d75ca6bfe4af86c25faf71e32a3):
+    setAgent + deposit 0,01 WHSK + swapViaRouter 0,001 WHSK → 0,07806 USDT,
+    tx 0xb724928d09ab1469d0942666887008aab19061593966da2cd78a02a501df560b
+    (block 36327792, status 1). Script: `contracts/scripts/vault-live-test.js`.
+  - ⚠️ Router testnet memakai exactInputSingle struct 7 field TANPA deadline
+    (selector 0x04e45aaf, bukan standar 0x414bf389) — executor + vault sudah
+    diperbaiki. Sebelum deploy mainnet, verifikasi selector router mainnet.
 - API: `/api/health`, `/api/state`, `/api/trades`, `/api/chat` (posisi, ubah
   setting, risk appetite), `/api/settings`, kill-switch on/off (file STOP
   dibuat/dihapus) — semua ✅. Dashboard tersaji HTTP 200.
 
 ## Yang belum / blocker
 
-- [ ] Faucet testnet HSK untuk wallet `0x5Caa12…9Fa8` (butuh klik web) → setelah
-      itu deploy NalaVault ke testnet + bukti live swap (tx hash).
+- [x] ~~Faucet + deploy NalaVault + bukti live swap~~ — selesai 28 Nov ~12:05 WIB
+      (vault v2 0xe3039cE9692f060c4C9b603c027d3896e43D3415, swap tx 0xff31403e… + 0xb724928d…).
 - [ ] Git repo lokal init + commit (belum dilakukan — jangan push ke GitHub
       tanpa konfirmasi).
-- [ ] Demo video + submit DoraHacks — langkah terpisah, butuh konfirmasi user.
+- [ ] Demo video (voice perempuan, desain versi Nala) — kirim ke Aan dulu untuk
+      review, baru submit DoraHacks.
 - [ ] Testnet subgraph agak stale (harga USDT/WHSK subgraph $0,0128 vs live $78,10)
       — agent memakai RPC/quoter sebagai sumber utama, subgraph hanya fallback.

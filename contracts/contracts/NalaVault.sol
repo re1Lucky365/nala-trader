@@ -13,13 +13,17 @@ import "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 ///      dipanggil oleh alamat dengan peran AGENT. Owner bisa pause darurat dan
 ///      menarik dana (rescue) bila terjadi masalah. Per-trade ada batas USD
 ///      (maxTradeUsd) dan batas bps dari saldo vault (maxTradeBps).
+/// @dev HSKSwap testnet SwapRouter02 memakai struct 7 field TANPA deadline
+///      (selector 0x04e45aaf, bukan 0x414bf389 standar Uniswap).
+///      Terbukti dari tx sukses 0xc712b4d0… + selector standar tidak ada di
+///      bytecode router testnet. SEBELUM deploy mainnet, verifikasi dulu
+///      selector router mainnet (0x2c16…) — bila standar, kembalikan deadline.
 interface ISwapRouter02 {
     struct ExactInputSingleParams {
         address tokenIn;
         address tokenOut;
         uint24 fee;
         address recipient;
-        uint256 deadline;
         uint256 amountIn;
         uint256 amountOutMinimum;
         uint160 sqrtPriceLimitX96;
@@ -102,7 +106,6 @@ contract NalaVault is Ownable, AccessControl, Pausable {
                 tokenOut: tokenOut,
                 fee: fee,
                 recipient: address(this),
-                deadline: block.timestamp + 600,
                 amountIn: amountIn,
                 amountOutMinimum: amountOutMinimum,
                 sqrtPriceLimitX96: 0

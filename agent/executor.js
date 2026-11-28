@@ -8,7 +8,12 @@ const { net } = require('./config');
 const { getProvider, quote } = require('./market');
 
 const ROUTER_ABI = [
-  'function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 deadline, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) external payable returns (uint256 amountOut)',
+  // HSKSwap testnet SwapRouter02 memakai struct 7 field TANPA deadline
+  // (selector 0x04e45aaf — BUKAN 0x414bf389 standar Uniswap).
+  // Terbukti dari tx sukses 0xc712b4d0… di testnet + selector tidak ada
+  // di bytecode router (0x414bf389 absen). Struct standar 8 field revert
+  // tanpa data karena selector tidak dikenal router ini.
+  'function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) external payable returns (uint256 amountOut)',
 ];
 const ERC20_ABI = [
   'function approve(address spender, uint256 amount) external returns (bool)',
@@ -68,17 +73,17 @@ async function execute(trade, settings, state) {
   const balance = await getProvider().getBalance(wallet.address);
   if (balance === 0n) throw new Error(`mode live: wallet ${wallet.address} belum ada saldo HSK (faucet dulu)`);
   const q = await quote(tokenIn, tokenOut, Number(ethers.formatUnits(amountIn, tokenIn.decimals)), fee);
-  const minOut = (q.amountOut * BigInt(10000 - settings.slippageBps)) / 10000n;
-  const minOutUnits = ethers.parseUnits(minOut.toFixed(tokenOut.decimals), tokenOut.decimals);
+  // q.amountOut adalah Number (float) — hitung minOut dalam BigInt raw units.
+  const amountOutRaw = ethers.parseUnits(q.amountOut.toFixed(tokenOut.decimals), tokenOut.decimals);
+  const minOutUnits = (amountOutRaw * BigInt(10000 - settings.slippageBps)) / 10000n;
   if (tokenIn.address !== net.tokens.WHSK.address || true) {
     // ERC20 in: butuh approve (kecuali native — di sini semua via token ERC20)
     await ensureAllowance(wallet, tokenIn, amountIn);
   }
   const router = new ethers.Contract(net.contracts.swapRouter02, ROUTER_ABI, wallet);
-  const deadline = Math.floor(Date.now() / 1000) + 600;
   const tx = await router.exactInputSingle({
     tokenIn: tokenIn.address, tokenOut: tokenOut.address, fee,
-    recipient: wallet.address, deadline, amountIn,
+    recipient: wallet.address, amountIn,
     amountOutMinimum: minOutUnits, sqrtPriceLimitX96: 0,
   });
   const receipt = await tx.wait();
